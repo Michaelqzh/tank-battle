@@ -418,7 +418,8 @@ function updateEnemy(e) {
   e.moveTimer = 0;
 
   if (Math.random() < 0.25) e.dir = Math.floor(Math.random() * 4);
-  const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+  // dirs: 0=up, 1=right, 2=down, 3=left
+  const dirs = [[0,-1],[1,0],[0,1],[-1,0]];
   for (let i = 0; i < 4; i++) {
     const d = dirs[e.dir];
     const nx = Math.round(e.x + d[0]), ny = Math.round(e.y + d[1]);
@@ -432,13 +433,13 @@ function updateEnemy(e) {
   if (e.shootCD <= 0) {
     e.shootCD = e.type.shootRate + Math.random() * 50;
     const dx = player.x - e.x, dy = player.y - e.y;
-    let bdir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : (dy > 0 ? 1 : 0);
+    let bdir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
     enemyBullets.push({ x: e.x, y: e.y, dir: bdir, isEnemy: true, speed: 3.5, life: 150 });
   }
 }
 
 function updateEnemyBullets() {
-  const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+  const dirs = [[0,-1],[1,0],[0,1],[-1,0]];
   for (let i = enemyBullets.length - 1; i >= 0; i--) {
     const b = enemyBullets[i];
     const d = dirs[b.dir];
@@ -596,7 +597,9 @@ function drawTank(e, isPlayer) {
 
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(e.dir * Math.PI / 2);
+  // Tank faces direction of barrel: dir=0 up, 1 right, 2 down, 3 left
+  // Canvas y is down, so -y is up. rotate(-PI/2) makes +x become -y (up).
+  ctx.rotate((e.dir - 1) * Math.PI / 2);
 
   const bodyW = 18, bodyH = 14;
   const topW = 12, topH = 10;
@@ -729,13 +732,13 @@ function update(timestamp) {
     return;
   }
 
-  // Player input
+  // Player input — only one direction per frame, shoot faces current dir
   if (player && player.alive) {
     const spd = player.speed * (deltaTime / 16);
     if (keyboard['ArrowUp'])    { player.dir = 0; tryMove(player, 0, -spd); }
-    if (keyboard['ArrowDown'])  { player.dir = 1; tryMove(player, 0, spd); }
-    if (keyboard['ArrowLeft'])  { player.dir = 2; tryMove(player, -spd, 0); }
-    if (keyboard['ArrowRight']) { player.dir = 3; tryMove(player, spd, 0); }
+    else if (keyboard['ArrowRight']) { player.dir = 1; tryMove(player, spd, 0); }
+    else if (keyboard['ArrowDown'])  { player.dir = 2; tryMove(player, 0, spd); }
+    else if (keyboard['ArrowLeft'])  { player.dir = 3; tryMove(player, -spd, 0); }
     player.invincible = Math.max(0, player.invincible - 1);
     if (player.shootCD > 0) player.shootCD--;
     if ((keysJustPressed[' '] || keysJustPressed['z'] || keysJustPressed['Z']) && player.shootCD <= 0) {
@@ -746,7 +749,7 @@ function update(timestamp) {
   keysJustPressed = {};
 
   // Bullets
-  const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
+  const dirs = [[0,-1],[1,0],[0,1],[-1,0]];
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     const d = dirs[b.dir];
