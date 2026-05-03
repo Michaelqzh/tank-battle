@@ -569,6 +569,7 @@ function update(timestamp) {
   frameCount++;
 
   if (gameState !== 'playing') {
+    render();
     requestAnimationFrame(update);
     return;
   }
@@ -590,6 +591,7 @@ function update(timestamp) {
     }
   }
   keysJustPressed = {};
+  render();
 
   // Update bullets
   for (let i = bullets.length - 1; i >= 0; i--) {
@@ -627,6 +629,7 @@ function update(timestamp) {
   }
 
   // Game loop
+  render();
   requestAnimationFrame(update);
 }
 
