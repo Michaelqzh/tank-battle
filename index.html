@@ -88,7 +88,7 @@ body {
   <h1>坦克大战</h1>
   <p>消灭所有敌人坦克，守卫你的基地</p>
   <button class="btn" id="startBtn">开始游戏</button>
-  <p class="subtitle">WASD 移动 | 空格 射击 | P 暂停</p>
+  <p class="subtitle">↑↓←→ 移动 | Z 射击 | P 暂停</p>
 </div>
 <script>
 const canvas = document.getElementById('gameCanvas');
@@ -154,7 +154,7 @@ function createMap(lv) {
 
 // Player
 function createPlayer() {
-  return { x: Math.floor(COLS / 2), y: ROWS - 3, dir: 0, shootCD: 0, invincible: 0, speed: 2, alive: true, anim: 0 };
+  return { x: Math.floor(COLS / 2), y: ROWS - 3, dir: 0, shootCD: 0, invincible: 0, speed: 1, alive: true, anim: 0 };
 }
 
 // Enemy types
@@ -270,7 +270,7 @@ function showOverlay(title, subtitle, btnText) {
     <h1>${title}</h1>
     <p>${subtitle}</p>
     <button class="btn" id="startBtn">${btnText}</button>
-    ${gameState !== 'gameover' ? '<p class="subtitle">WASD 移动 | 空格 射击 | P 暂停</p>' : ''}
+    ${gameState !== 'gameover' ? '<p class="subtitle">↑↓←→ 移动 | Z 射击 | P 暂停</p>' : ''}
   `;
   overlay.style.display = 'flex';
   document.getElementById('startBtn').onclick = startGame;
@@ -577,13 +577,13 @@ function update(timestamp) {
   // Player input
   if (player && player.alive) {
     const speed = player.speed * (deltaTime / 16);
-    if (keyboard['w'] || keyboard['W']) { player.dir = 0; tryMoveEntity(player, 0, -speed); }
-    if (keyboard['s'] || keyboard['S']) { player.dir = 1; tryMoveEntity(player, 0, speed); }
-    if (keyboard['a'] || keyboard['A']) { player.dir = 2; tryMoveEntity(player, -speed, 0); }
-    if (keyboard['d'] || keyboard['D']) { player.dir = 3; tryMoveEntity(player, speed, 0); }
+    if (keyboard['ArrowUp'])    { player.dir = 0; tryMoveEntity(player, 0, -speed); }
+    if (keyboard['ArrowDown'])  { player.dir = 1; tryMoveEntity(player, 0, speed); }
+    if (keyboard['ArrowLeft'])  { player.dir = 2; tryMoveEntity(player, -speed, 0); }
+    if (keyboard['ArrowRight']) { player.dir = 3; tryMoveEntity(player, speed, 0); }
     player.invincible = Math.max(0, player.invincible - 1);
     if (player.shootCD > 0) player.shootCD--;
-    if (keysJustPressed[' '] && player.shootCD <= 0) {
+    if ((keysJustPressed[' '] || keysJustPressed['z'] || keysJustPressed['Z']) && player.shootCD <= 0) {
       player.shootCD = 25;
       const dirs = [[0,-1],[0,1],[-1,0],[1,0]];
       const d = dirs[player.dir];
